@@ -57,7 +57,7 @@ export default function LandingPage({ onNavigate, loginMode = false }) {
 
       <section className="closing-cta"><div><span className="section-kicker">MENOS PLANILLAS. MÁS ENTRENAMIENTO.</span><h2>Tu próximo check-in puede ser más simple.</h2></div><div><button className="landing-cta primary" onClick={() => onNavigate('/app')}>Probar demo gratis <ArrowRight size={16}/></button><span>No necesitás registrarte para explorar.</span></div></section>
     </main>
-    <footer className="landing-footer"><div className="footer-main"><button className="landing-nav-brand" onClick={() => onNavigate('/')}><FitterLogo/></button><p>Gestión inteligente para gimnasios que quieren crecer.</p><AlastackBadge/></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Fitter · Creado por Alastack</span><div><a href="#funciones">Funciones</a><a href="#precios">Planes</a><button onClick={() => onNavigate('/login')}>Iniciar sesión</button></div><span className="footer-status"><i/> Hecho para moverse</span></div></footer>
+    <footer className="landing-footer"><div className="footer-main"><button className="landing-nav-brand" onClick={() => onNavigate('/')}><FitterLogo/></button><p>Gestión inteligente para gimnasios que quieren crecer.</p><AlastackBadge/></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Fitter · Creado por <a href="https://www.alastack.online/" target="_blank" rel="noopener noreferrer">Alastack ↗</a></span><div><a href="#funciones">Funciones</a><a href="#precios">Planes</a><button onClick={() => onNavigate('/login')}>Iniciar sesión</button></div><span className="footer-status"><i/> Hecho para moverse</span></div></footer>
   </div>
 }
 

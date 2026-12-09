@@ -21,6 +21,7 @@ export default function AlastackBadge({ className = '', label = 'ALASTACK // Sof
           <div><b>CaféControl</b><span>Gestión para cafeterías y gastronomía.</span></div>
           <div><b>Software a medida</b><span>Herramientas digitales para comercios.</span></div>
         </div>
+        <a className="primary-btn alastack-website-link" href="https://www.alastack.online/" target="_blank" rel="noopener noreferrer">Visitar alastack.online <ArrowUpRight size={14}/></a>
         <button className="primary-btn" onClick={() => setOpen(false)}>Entendido</button>
       </section>
     </div>}
