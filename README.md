@@ -1,51 +1,48 @@
 # Fitter by Alastack
 
-MVP de gestión y control de acceso para gimnasios. La interfaz funciona con datos mock persistidos en `localStorage`; la carpeta `server` deja preparado el modelo de dominio y el arranque de Express/Mongoose.
+MVP web para gimnasios con panel de recepción y administración, cuentas por gimnasio, persistencia MongoDB y accesos individuales por correo y contraseña.
 
-## Estructura
+## Carpetas principales
 
 ```text
-client (raíz del repositorio)
-├── index.html
-├── src/
-│   ├── App.jsx       # shell, navegación, módulos y formularios
-│   ├── data.js       # datos mock y utilidades de estado/ARS
-│   ├── main.jsx
-│   └── styles.css
-├── package.json
-└── vite.config.js
-server/
-├── .env.example
-└── src/
-    ├── index.js
-    └── models/index.js # Member, Plan, Payment, Attendance, WorkoutRoutine
+api/                  Funciones HTTP de Vercel y acceso a MongoDB
+  _lib/               Conexión, cookies, sesiones y utilidades
+  auth/                Alta, login, sesión y logout
+  support/             Herramientas de soporte global auditado
+src/                   Aplicación React + Vite
+server/src/models/     Modelos Mongoose de dominio
 ```
 
-## Ejecutar
+## Ejecutar localmente
 
-```bash
-npm install
-npm run dev
-```
+1. Iniciá MongoDB local o prepará una URI de Atlas.
+2. Copiá `.env.example` a `.env.local` y completá `MONGODB_URI`. Para una instancia local se puede usar `mongodb://127.0.0.1:27017/fitter`.
+3. Ejecutá `npm install` y `npm run dev`.
+4. Abrí `http://localhost:5173`.
 
-La app corre en `http://localhost:5173`. Los cambios de socios, pagos y asistencias se guardan en el navegador. Para iniciar la API: `cd server`, `npm install`, copiar `.env.example` a `.env` y `npm run dev`.
+El middleware de desarrollo de Vite enruta `/api/*` a las mismas funciones que se publican en Vercel. La URI se usa solo del lado servidor; nunca lleva el prefijo `VITE_`.
 
-## Esquemas MongoDB
+## Cuentas, permisos y datos
 
-- **Member**: nombre, apellido, DNI único (7–8 dígitos), WhatsApp, fecha de nacimiento, objetivo, plan, vencimiento, estado y avatar.
-- **Plan**: nombre, precio entero en ARS, duración, frecuencia semanal y estado.
-- **Payment**: socio, plan, monto ARS, método, fecha, período cubierto y estado del movimiento.
-- **Attendance**: socio, fecha de ingreso, decisión de acceso y motivo de rechazo.
-- **WorkoutRoutine**: socio, entrenador, nombre, vigencia y días ordenados con ejercicios, series, repeticiones, descanso y notas.
+- En `/login` se puede crear la primera cuenta del gimnasio o iniciar sesión.
+- Al crear el gimnasio se importa una copia de los socios, cobros y asistencias ya guardados en el navegador; el estado local original no se borra.
+- El dueño puede crear accesos individuales para administración, recepción y entrenadores en Configuración > Accesos del equipo.
+- Los datos se guardan por `gymId` en MongoDB. El backend verifica el usuario y el rol en cada operación.
+- Las contraseñas se almacenan con scrypt y las sesiones usan cookies `HttpOnly`, `SameSite` y `Secure` en producción.
+- La cuenta `alastacksupport@gmail.com` puede entrar al soporte global. Su alta requiere `ALASTACK_SUPPORT_SETUP_KEY`; cada lista, lectura y edición queda en `support_audit`.
 
-Los precios se almacenan como enteros en ARS. Las fechas usan `Date` en MongoDB; el frontend mock conserva `YYYY-MM-DD` para vencimientos.
+## Variables de entorno
 
-## Publicar en Vercel
+Vercel ya tiene `MONGODB_URI` conectado a Atlas en Producción y Preview. `MONGODB_DB` es opcional (por defecto `fitter`). Configurá `ALASTACK_SUPPORT_SETUP_KEY` como variable sensible para el alta inicial de soporte. `ALASTACK_SUPPORT_EMAILS` permite una lista separada por comas; por defecto está limitado a `alastacksupport@gmail.com`.
 
-Conectá el repositorio privado `AxelCeballes/fitter` a Vercel. La configuración para Vite es:
+No subas `.env.local`, `.env` ni secretos al repositorio.
 
-- Build command: `npm run build`
-- Output directory: `dist`
-- Install command: `npm ci`
+## Deploy en Vercel
 
-No requiere variables de entorno para la vista mock. Vercel genera una URL HTTPS al completar el primer deployment.
+El proyecto usa Vite con funciones Node.js en `api/`:
+
+- Install: `npm install`
+- Build: `npm run build`
+- Output: `dist`
+
+Al subir cambios a `main`, Vercel crea el deployment de producción. La URI de Atlas ya está vinculada al proyecto.

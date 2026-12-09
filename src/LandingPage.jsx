@@ -14,14 +14,25 @@ export default function LandingPage({ onNavigate, loginMode = false }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [dni, setDni] = useState('40123876')
   const [check, setCheck] = useState(true)
+  const [authMode, setAuthMode] = useState('login')
+  const [authError, setAuthError] = useState('')
+  const [authBusy, setAuthBusy] = useState(false)
+  const [authEmail, setAuthEmail] = useState('')
+  const supportSignup = authEmail.trim().toLowerCase() === 'alastacksupport@gmail.com'
 
   if (loginMode) return <main className="login-page">
     <div className="login-panel"><FitterLogo/><div className="login-brand"><AlastackBadge/></div>
-      <span className="eyebrow">TU GIMNASIO, EN RITMO</span><h1>Ingresá a tu espacio.</h1>
-      <p>Accedé a tu panel de gestión y recepción.</p>
-      <label className="login-field">Correo electrónico<input type="email" placeholder="vos@tugimnasio.com.ar"/></label>
-      <label className="login-field">Contraseña<input type="password" placeholder="Tu contraseña"/></label>
-      <button className="landing-cta primary" onClick={() => onNavigate('/app')}>Iniciar sesión</button>
+      <span className="eyebrow">TU GIMNASIO, EN RITMO</span><h1>{authMode==='login'?'Ingresá a tu espacio.':supportSignup?'Activá el soporte de Alastack.':'Creá el espacio de tu gimnasio.'}</h1>
+      <p>{authMode==='login'?'Accedé a tu panel de gestión y recepción.':supportSignup?'Usá la clave de alta entregada por Alastack.':'La cuenta y los datos se guardan en la nube.'}</p>
+      <form onSubmit={async e=>{e.preventDefault();setAuthError('');setAuthBusy(true);const form=new FormData(e.currentTarget);const payload={email:form.get('email'),password:form.get('password')};if(authMode==='register'){payload.name=form.get('name');payload.gymName=form.get('gymName');payload.supportKey=form.get('supportKey');const stored=key=>{try{return JSON.parse(localStorage.getItem(`fitter-${key}`)||'null')}catch{return null}};payload.initialState={members:stored('members')||[],payments:stored('payments')||[],attendance:stored('attendance')||[],settings:stored('settings')||{name:payload.gymName,phone:'',prices:{libre:35000,'3x':28000,clase:5000}}}}try{const response=await fetch(`/api/auth/${authMode==='login'?'login':'register'}`,{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',body:JSON.stringify(payload)});const data=await response.json();if(!response.ok)throw new Error(data.error||'No se pudo completar el acceso.');localStorage.setItem('fitter-user',JSON.stringify(data.user));onNavigate('/app')}catch(error){setAuthError(error.message||'No se pudo conectar con el servidor.')}finally{setAuthBusy(false)}}}>
+      {authMode==='register'&&<label className="login-field">Tu nombre<input required name="name" autoComplete="name" placeholder="Ej. Martina Ríos"/></label>}
+      {authMode==='register'&&!supportSignup&&<label className="login-field">Nombre del gimnasio<input required name="gymName" autoComplete="organization" placeholder="Ej. Fitter Palermo"/></label>}
+      {authMode==='register'&&supportSignup&&<label className="login-field">Clave de alta de soporte<input required name="supportKey" type="password" autoComplete="off" placeholder="Clave entregada por Alastack"/></label>}
+      <label className="login-field">Correo electrónico<input required name="email" type="email" autoComplete="email" value={authEmail} onChange={e=>setAuthEmail(e.target.value)} placeholder="vos@tugimnasio.com.ar"/></label>
+      <label className="login-field">Contraseña<input required name="password" type="password" minLength={authMode==='register'?10:1} autoComplete={authMode==='login'?'current-password':'new-password'} placeholder={authMode==='register'?'Mínimo 10 caracteres':'Tu contraseña'}/></label>
+      {authError&&<div className="auth-error" role="alert">{authError}</div>}
+      <button className="landing-cta primary" disabled={authBusy}>{authBusy?'Conectando…':authMode==='login'?'Iniciar sesión':supportSignup?'Activar cuenta de soporte':'Crear cuenta y gimnasio'}</button></form>
+      <button className="login-demo" onClick={()=>setAuthMode(authMode==='login'?'register':'login')}>{authMode==='login'?'Crear cuenta del gimnasio':'Ya tengo una cuenta'} <ArrowRight size={15}/></button>
       <button className="login-demo" onClick={() => onNavigate('/app')}>Entrar a la demo sin contraseña <ArrowRight size={15}/></button>
       <button className="login-back" onClick={() => onNavigate('/')}>← Volver a Fitter</button>
       <AlastackBadge className="login-signature"/>
