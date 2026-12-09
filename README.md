@@ -40,6 +40,12 @@ La app corre en `http://localhost:5173`. Los cambios de socios, pagos y asistenc
 
 Los precios se almacenan como enteros en ARS. Las fechas usan `Date` en MongoDB; el frontend mock conserva `YYYY-MM-DD` para vencimientos.
 
-## Publicar en GitHub Pages
+## Publicar en Vercel
 
-El workflow .github/workflows/deploy.yml compila y publica automáticamente en GitHub Pages cuando se actualiza main. La URL esperada es https://axelceballes.github.io/fitter/. En el primer uso, habilitá **Settings → Pages → Build and deployment → Source: GitHub Actions** en el repositorio.
+Conectá el repositorio privado `AxelCeballes/fitter` a Vercel. La configuración para Vite es:
+
+- Build command: `npm run build`
+- Output directory: `dist`
+- Install command: `npm ci`
+
+No requiere variables de entorno para la vista mock. Vercel genera una URL HTTPS al completar el primer deployment.
